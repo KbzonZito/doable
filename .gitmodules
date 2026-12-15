@@ -1,0 +1,3 @@
+[submodule "obsidian-bridge"]
+	path = obsidian-bridge
+	url = https://github.com/KbzonZito/obsidian-bridge.git

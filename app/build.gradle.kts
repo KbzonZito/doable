@@ -70,6 +70,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":core"))
+    implementation(libs.obsidian.bridge)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.splashscreen)

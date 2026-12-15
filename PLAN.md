@@ -1,6 +1,6 @@
 # Doable: hoja de ruta
 
-> Estado: **Fase 0 hecha (sin publicar)** · Creado: 2026-12-15
+> Estado: **en desarrollo** · Creado: 2026-12-15
 > Gestor de tareas para Android con la simplicidad de Google Tasks y lo mejor de Todoist, TickTick y Things: captura rápida en lenguaje natural ("pagar luz mañana 9am !alta #casa"), vistas Hoy / Próximos / Algún día, calendario, Kanban y matriz de Eisenhower, y recordatorios con acciones en la notificación. **La fuente de verdad son los `.md` de tu bóveda de Obsidian**, en el formato del plugin Tasks, así que las tareas se ven y se editan igual en el PC.
 
 Niveles de pensamiento (esfuerzo sugerido para Claude):
@@ -32,7 +32,7 @@ Niveles de pensamiento (esfuerzo sugerido para Claude):
 Una tarea completa, tal como la escribe la app (y como la escribiría Tasks en el PC):
 
 ```markdown
-- [ ] Pagar luz #casa ⏫ 🔁 every month ⏰ 2026-12-16 09:00 ➕ 2026-12-15 📅 2026-12-16
+- [ ] Pagar luz #casa ⏰ 2026-12-16 09:00 ⏫ 🔁 every month ➕ 2026-12-15 📅 2026-12-16
     - [ ] Revisar la boleta
     - [x] Descargar el PDF ✅ 2026-12-15
 ```
@@ -45,7 +45,7 @@ Una tarea completa, tal como la escribe la app (y como la escribiría Tasks en e
 | Inicio (no mostrar antes de) | 🛫 | Oculta la tarea hasta esa fecha. |
 | Creada / hecha / cancelada | ➕ / ✅ / ❌ | La app escribe ➕ al crear y ✅ al completar (opción en Ajustes, como en Tasks). |
 | Repetición | 🔁 `every …` | **Siempre en inglés**, porque Tasks solo entiende inglés: "cada lunes" se escribe `every week on Monday`, "cada 3 días después de completarla" se escribe `every 3 days when done`. La app lo muestra traducido. |
-| Recordatorio | ⏰ `YYYY-MM-DD HH:mm` | Formato del plugin Reminder. |
+| Recordatorio | ⏰ `YYYY-MM-DD HH:mm` | Formato del plugin Reminder. Va **justo después de la descripción**: Tasks lee sus campos desde el final de la línea y un ⏰ al final le ocultaría las fechas. |
 | Dependencias | 🆔 / ⛔ | Se leen y se respetan ("bloqueada"); crearlas desde la app queda para más adelante. |
 | Estado | `[ ]` `[x]` `[/]` `[-]` | En curso (`/`) y cancelada (`-`), como Tasks. Otros caracteres se muestran pero no se tocan. |
 | Etiquetas | `#casa`, `#trabajo/proyecto` | En cualquier parte de la descripción. |
@@ -154,7 +154,7 @@ app/
 | Fase | Contenido | Nivel | Estado |
 | --- | --- | --- | --- |
 | 0 | **Base**: proyecto Gradle (Kotlin, Compose, M3, catálogo de versiones de Pizarra), tema claro/oscuro/sistema + color dinámico, i18n EN/ES, navegación con barra inferior (pantallas vacías), firma con la clave de Bookloft, repo en GitHub, CI (tests + APK firmado + release por tags), scripts `apk` / `release`, CHANGELOG ES/EN, licencia | 🟡 | Hecha (local) |
-| 1 | **obsidian-bridge**: extraer `core` del Visor a su repo con historial, submódulo + `includeBuild`, modelo `Task`, lector/escritor del formato Tasks con tests de ida y vuelta (líneas no tocadas quedan idénticas byte a byte), edición de línea verificada, cálculo de repeticiones con pruebas de paridad contra el plugin Tasks en Node | 🔴 | |
+| 1 | ✅ **obsidian-bridge**: extraer `core` del Visor a su repo con historial, submódulo + `includeBuild`, modelo `Task`, lector/escritor del formato Tasks con tests de ida y vuelta (líneas no tocadas quedan idénticas byte a byte), edición de línea verificada, cálculo de repeticiones con pruebas de paridad contra el plugin Tasks en Node | 🔴 | |
 | 2 | **Índice y primera lista**: elegir bóveda, escaneo incremental con carpetas excluidas, esquema Room (pensado para vistas, recordatorios y FTS), lista Hoy + Todas, completar/descompletar escribiendo la línea (✅, repetición en la línea de arriba), abrir la nota en Obsidian | 🔴 | |
 | 3 | **Captura y edición**: parser de lenguaje natural ES/EN con tests, hoja de captura con chips en vivo, tareas nuevas en `00_Inbox/Tareas.md`, hoja de detalle para editar todos los campos, subtareas, mover a otra nota, borrar (quita la línea, con deshacer) | 🟠 | |
 | 4 | **Recordatorios**: ⏰ en la línea, `AlarmManager` y permisos, notificación con Hecha/Posponer escribiendo en el archivo, resumen diario, reprogramar al arrancar o cambiar la hora y tras cada escaneo | 🟠 | |

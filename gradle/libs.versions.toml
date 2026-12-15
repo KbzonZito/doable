@@ -29,8 +29,10 @@ compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "iconsExtended" }
 material-kolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
 junit = { module = "junit:junit", version.ref = "junit" }
+obsidian-bridge = { module = "dev.martinvergara:obsidian-bridge" }
 
 [plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

@@ -13,4 +13,7 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Doable"
-include(":app")
+include(":app", ":core")
+
+// Núcleo compartido con las otras apps de Obsidian (submódulo de git)
+includeBuild("obsidian-bridge")
