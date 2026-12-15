@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Casilla redondeada con un check que sale del borde -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#F7FAF7" android:strokeWidth="5" android:strokeAlpha="0.55"
+        android:strokeLineJoin="round"
+        android:pathData="M42,35 L66,35 Q73,35 73,42 L73,66 Q73,73 66,73 L42,73 Q35,73 35,66 L35,42 Q35,35 42,35 Z" />
+    <path android:strokeColor="#F7FAF7" android:strokeWidth="7"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M43,54 L51,62 L76,36" />
+</vector>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_today">Hoy</string>
+    <string name="tab_upcoming">Próximos</string>
+    <string name="tab_browse">Explorar</string>
+    <string name="tab_settings">Ajustes</string>
+
+    <string name="today_empty_title">Aún no hay nada</string>
+    <string name="today_empty_body">Doable leerá las tareas de tu bóveda de Obsidian. Conectarla llega en la próxima versión.</string>
+    <string name="connect_vault">Conectar bóveda</string>
+    <string name="coming_soon">Muy pronto</string>
+
+    <string name="upcoming_empty_title">Tu semana, día a día</string>
+    <string name="upcoming_empty_body">Aquí aparecerán las tareas con fecha, agrupadas por día.</string>
+
+    <string name="browse_someday">Algún día</string>
+    <string name="browse_someday_summary">Tareas sin fecha</string>
+    <string name="browse_calendar">Calendario</string>
+    <string name="browse_calendar_summary">Tus fechas en vista mensual</string>
+    <string name="browse_kanban">Tablero</string>
+    <string name="browse_kanban_summary">Columnas por estado, prioridad, etiqueta o nota</string>
+    <string name="browse_matrix">Matriz de Eisenhower</string>
+    <string name="browse_matrix_summary">Lo urgente y lo importante de un vistazo</string>
+    <string name="browse_notes">Notas</string>
+    <string name="browse_notes_summary">Tareas agrupadas por la nota donde viven</string>
+    <string name="browse_tags">Etiquetas</string>
+    <string name="browse_tags_summary">#casa, #trabajo y las demás</string>
+
+    <string name="add_task">Agregar tarea</string>
+    <string name="quick_add_hint">Pagar luz mañana 9am !alta #casa</string>
+    <string name="quick_add_note">Fechas, horas, prioridad, etiquetas y repeticiones se entenderán mientras escribes, en español e inglés.</string>
+    <string name="quick_add_save">Guardar</string>
+
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="settings_dynamic_color">Colores del fondo</string>
+    <string name="settings_dynamic_color_summary">Usa los colores de tu fondo de pantalla</string>
+    <string name="settings_accent">Color de acento</string>
+    <string name="settings_density">Densidad de la lista</string>
+    <string name="density_comfortable">Cómoda</string>
+    <string name="density_compact">Compacta</string>
+    <string name="settings_language">Idioma</string>
+    <string name="language_system">Sistema</string>
+    <string name="settings_hand">Mano dominante</string>
+    <string name="settings_hand_summary">Pone el botón de agregar donde lo alcanza tu pulgar</string>
+    <string name="hand_right">Derecha</string>
+    <string name="hand_left">Izquierda</string>
+    <string name="settings_haptics">Vibración</string>
+    <string name="settings_haptics_summary">Una respuesta sutil al tocar y completar</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_source">Código abierto bajo GPL-3.0</string>
+</resources>
