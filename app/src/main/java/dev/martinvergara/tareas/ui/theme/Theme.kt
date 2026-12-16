@@ -1,6 +1,5 @@
 package dev.martinvergara.tareas.ui.theme
 
-import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -16,7 +15,8 @@ import com.materialkolor.rememberDynamicColorScheme
 import dev.martinvergara.tareas.settings.AppSettings
 import dev.martinvergara.tareas.settings.ThemeMode
 
-val supportsDynamicColor: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+// minSdk 31: Material You is always available
+val supportsDynamicColor: Boolean get() = true
 
 @Composable
 fun AppSettings.isDark(): Boolean = when (themeMode) {

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutId="add"
+        android:shortcutShortLabel="@string/add_task">
+        <intent
+            android:action="dev.martinvergara.tareas.QUICK_ADD"
+            android:targetClass="dev.martinvergara.tareas.MainActivity"
+            android:targetPackage="dev.martinvergara.tareas" />
+    </shortcut>
+</shortcuts>

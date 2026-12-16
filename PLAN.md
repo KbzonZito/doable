@@ -1,6 +1,6 @@
 # Doable: hoja de ruta
 
-> Estado: **en desarrollo** · Creado: 2026-12-15
+> Estado: **1.0 publicada** (2026-12-16) · Creado: 2026-12-15
 > Gestor de tareas para Android con la simplicidad de Google Tasks y lo mejor de Todoist, TickTick y Things: captura rápida en lenguaje natural ("pagar luz mañana 9am !alta #casa"), vistas Hoy / Próximos / Algún día, calendario, Kanban y matriz de Eisenhower, y recordatorios con acciones en la notificación. **La fuente de verdad son los `.md` de tu bóveda de Obsidian**, en el formato del plugin Tasks, así que las tareas se ven y se editan igual en el PC.
 
 Niveles de pensamiento (esfuerzo sugerido para Claude):
@@ -12,7 +12,7 @@ Niveles de pensamiento (esfuerzo sugerido para Claude):
 | --- | --- |
 | Plataforma | Android nativo: Kotlin, Jetpack Compose y Material 3 (Expressive). Mismo catálogo de versiones que Pizarra. |
 | Dispositivos objetivo | S24 Ultra (S Pen) como principal; diseño adaptable para la Tab S9. minSdk 31 (Android 12), target y compile 36. |
-| Fuente de verdad | Los archivos `.md` de la bóveda. Room es solo **índice y caché**: se puede borrar y reconstruir leyendo la bóveda sin perder nada. |
+| Fuente de verdad | Los archivos `.md` de la bóveda. El índice vive **en memoria con una caché JSON** (`index.json`): se puede borrar y reconstruir leyendo la bóveda sin perder nada. Se descartó Room: con ~120 notas no hace falta una base de datos, y así no hay esquema que migrar. |
 | Formato | El del plugin **Tasks** de Obsidian (`- [ ] Pagar luz 📅 2026-12-11 ⏫ 🔁 every month`). Lo que la app no entiende de una línea se conserva tal cual. |
 | Qué es una tarea | Todo checkbox de la bóveda, **menos las carpetas excluidas** (configurable). Por defecto se excluyen `30_Resourses` (ahí están las ~590 casillas de las listas de libros), `40_Archive`, `Excalidraw`, `Extras`, `.obsidian` y `.trash`. Además, desde la app se puede ignorar una nota concreta. |
 | Tareas nuevas | Van a **`00_Inbox/Tareas.md`** (se crea si no existe; la ruta se puede cambiar). Encaja con tu PARA: capturas en el Inbox y luego las mueves a un proyecto desde Obsidian o desde la app. |
@@ -80,7 +80,7 @@ Bóveda (SAF)
 obsidian-bridge: decodificar → encontrar checkboxes → leer campos Tasks
    │
    ▼
-Room: tareas, notas, etiquetas, estado del escaneo ── FTS para buscar
+Índice en memoria + caché JSON ── búsqueda sin tildes en memoria
    │
    ├──▶ Vistas (Hoy, Próximos, Algún día, calendario, Kanban, Eisenhower)
    ├──▶ Recordatorios: AlarmManager con cada ⏰ futuro (+ resumen diario)
@@ -133,11 +133,11 @@ obsidian-bridge/   (submódulo, Kotlin puro) texto, rutas SAF, wikilinks, edici�
 core/              (Kotlin puro, de esta app) captura rápida ES/EN, reglas de vistas (Hoy, Eisenhower…), filtros
 app/
   ui/              Compose: Hoy, Próximos, Algún día, calendario, Kanban, Eisenhower, detalle, captura, ajustes, tema, i18n
-  vault/           SAF: escaneo incremental, lectura, escritura, conflictos, carpetas excluidas
-  index/           Room: tareas, notas, etiquetas, estado del escaneo, FTS
+  vault/           SAF, escaneo incremental, índice en memoria + caché JSON, escritura verificada, conflictos, deshacer
   reminders/       AlarmManager, notificaciones y sus acciones, arranque y cambio de hora
-  widget/          Glance (lista + agregar), mosaico de Ajustes rápidos
-  work/            WorkManager: escaneo periódico, resumen diario
+  widget/          Glance (Hoy con casillas + agregar)
+  quickadd/        mosaico de Ajustes rápidos, "Compartir" y atajo del ícono
+  ui/focus/        Pomodoro
 ```
 
 ## Diseño (tus preferencias)
@@ -153,16 +153,16 @@ app/
 
 | Fase | Contenido | Nivel | Estado |
 | --- | --- | --- | --- |
-| 0 | **Base**: proyecto Gradle (Kotlin, Compose, M3, catálogo de versiones de Pizarra), tema claro/oscuro/sistema + color dinámico, i18n EN/ES, navegación con barra inferior (pantallas vacías), firma con la clave de Bookloft, repo en GitHub, CI (tests + APK firmado + release por tags), scripts `apk` / `release`, CHANGELOG ES/EN, licencia | 🟡 | Hecha (local) |
-| 1 | ✅ **obsidian-bridge**: extraer `core` del Visor a su repo con historial, submódulo + `includeBuild`, modelo `Task`, lector/escritor del formato Tasks con tests de ida y vuelta (líneas no tocadas quedan idénticas byte a byte), edición de línea verificada, cálculo de repeticiones con pruebas de paridad contra el plugin Tasks en Node | 🔴 | |
-| 2 | **Índice y primera lista**: elegir bóveda, escaneo incremental con carpetas excluidas, esquema Room (pensado para vistas, recordatorios y FTS), lista Hoy + Todas, completar/descompletar escribiendo la línea (✅, repetición en la línea de arriba), abrir la nota en Obsidian | 🔴 | |
-| 3 | **Captura y edición**: parser de lenguaje natural ES/EN con tests, hoja de captura con chips en vivo, tareas nuevas en `00_Inbox/Tareas.md`, hoja de detalle para editar todos los campos, subtareas, mover a otra nota, borrar (quita la línea, con deshacer) | 🟠 | |
-| 4 | **Recordatorios**: ⏰ en la línea, `AlarmManager` y permisos, notificación con Hecha/Posponer escribiendo en el archivo, resumen diario, reprogramar al arrancar o cambiar la hora y tras cada escaneo | 🟠 | |
-| 5 | **Vistas**: Próximos (agenda por día), Algún día, calendario mensual, Kanban, Eisenhower, por nota y por etiqueta, completadas, búsqueda (FTS sin tildes) con filtros | 🟠 | |
-| 6 | **Sincronización y conflictos**: escaneo periódico, aviso "cambios sin subir" + Abrir Obsidian, hoja de conflicto, detección de copias en conflicto de Obsidian Sync; medir en el uso real | 🟠 | |
-| 7 | **Widget, mosaico y S Pen**: widget Glance (Hoy con checkboxes + agregar), mosaico de Ajustes rápidos que abre la captura encima de cualquier app, captura escrita a mano (ver 🔬) | 🟡 | |
-| 8 | **Pulido y personalización**: una mano y mano dominante, densidad, animaciones, atrás predictivo, vibración, estados vacíos, primera apertura guiada, diseño para la Tab S9, accesibilidad (TalkBack, contraste, tamaños de toque) | 🟡 | |
-| 9 | **Opcionales**: Pomodoro sobre una tarea (temporizador en notificación) y hábitos (tareas que se repiten con `#hábito`; la racha se calcula con el historial de ✅ que deja cada repetición) | 🟡 | |
+| 0 | **Base**: proyecto Gradle (Kotlin, Compose, M3, catálogo de versiones de Pizarra), tema claro/oscuro/sistema + color dinámico, i18n EN/ES, navegación con barra inferior (pantallas vacías), firma con la clave de Bookloft, repo en GitHub, CI (tests + APK firmado + release por tags), scripts `apk` / `release`, CHANGELOG ES/EN, licencia | 🟡 | ✅ |
+| 1 | ✅ **obsidian-bridge**: extraer `core` del Visor a su repo con historial, submódulo + `includeBuild`, modelo `Task`, lector/escritor del formato Tasks con tests de ida y vuelta (líneas no tocadas quedan idénticas byte a byte), edición de línea verificada, cálculo de repeticiones con pruebas de paridad contra el plugin Tasks en Node | 🔴 | ✅ (sin las pruebas en Node: el orden y la regla de la línea de arriba se verificaron contra Tasks 8.7.0 instalado) |
+| 2 | **Índice y primera lista**: elegir bóveda, escaneo incremental con carpetas excluidas, índice en memoria + caché JSON (en vez de Room), lista Hoy + Todas, completar/descompletar escribiendo la línea (✅, repetición en la línea de arriba), abrir la nota en Obsidian | 🔴 | ✅ |
+| 3 | **Captura y edición**: parser de lenguaje natural ES/EN con tests, hoja de captura con chips en vivo, tareas nuevas en `00_Inbox/Tareas.md`, hoja de detalle para editar todos los campos, subtareas, mover a otra nota, borrar (quita la línea, con deshacer) | 🟠 | ✅ |
+| 4 | **Recordatorios**: ⏰ en la línea, `AlarmManager` y permisos, notificación con Hecha/Posponer escribiendo en el archivo, resumen diario, reprogramar al arrancar o cambiar la hora y tras cada escaneo | 🟠 | ✅ |
+| 5 | **Vistas**: Próximos (agenda por día), Algún día, calendario mensual, Kanban, Eisenhower, por nota y por etiqueta, completadas, búsqueda (sin tildes) con filtros | 🟠 | ✅ (Kanban y matriz se cambian con pulsación larga, aún sin arrastrar) |
+| 6 | **Sincronización y conflictos**: escaneo periódico, aviso "cambios sin subir" + Abrir Obsidian, hoja de conflicto, detección de copias en conflicto de Obsidian Sync; medir en el uso real | 🟠 | ✅ (falta medir en el uso real) |
+| 7 | **Widget, mosaico y S Pen**: widget Glance (Hoy con checkboxes + agregar), mosaico de Ajustes rápidos que abre la captura encima de cualquier app, captura escrita a mano (ver 🔬) | 🟡 | ✅ widget, mosaico, Compartir y atajo; a mano usa el "S Pen a texto" de Samsung |
+| 8 | **Pulido y personalización**: una mano y mano dominante, densidad, animaciones, atrás predictivo, vibración, estados vacíos, primera apertura guiada, diseño para la Tab S9, accesibilidad (TalkBack, contraste, tamaños de toque) | 🟡 | ✅ en parte (falta selección múltiple y revisión con TalkBack) |
+| 9 | **Opcionales**: Pomodoro sobre una tarea (temporizador en notificación) y hábitos (tareas que se repiten con `#hábito`; la racha se calcula con el historial de ✅ que deja cada repetición) | 🟡 | ✅ |
 | 10 | **Pro y propinas**: como Bookloft (Ko-fi en la versión de GitHub, Play Billing después); definir qué es Pro | 🟠 | Más adelante |
 | 11 | **Publicación en Play**: ficha "sin recopilación de datos"; justificar `SCHEDULE_EXACT_ALARM` | 🟡 | Más adelante |
 

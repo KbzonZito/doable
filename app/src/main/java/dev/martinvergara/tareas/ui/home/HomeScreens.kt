@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,66 +15,66 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.EventNote
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Inbox
-import androidx.compose.material.icons.outlined.Tag
-import androidx.compose.material.icons.outlined.TaskAlt
-import androidx.compose.material.icons.outlined.ViewKanban
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.martinvergara.tareas.R
-import dev.martinvergara.tareas.settings.Density
-import dev.martinvergara.tareas.settings.LocalAppSettings
+import dev.martinvergara.tareas.core.TaskViews
+import dev.martinvergara.tareas.ui.longDateLabel
+import dev.martinvergara.tareas.ui.tasks.TaskLazyColumn
+import dev.martinvergara.tareas.ui.tasks.rememberTaskIndex
+import dev.martinvergara.tareas.ui.tasks.section
+import dev.martinvergara.tareas.vault.Vault
+import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 /** Tab layout: only the title at the top; content leans toward the bottom, within thumb reach. */
 @Composable
-fun TabScreen(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .padding(horizontal = 16.dp),
-    ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.headlineLarge,
-            modifier = Modifier.padding(top = 24.dp, bottom = 8.dp, start = 4.dp),
-        )
+fun TabScreen(title: String, onBack: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Row(Modifier.padding(top = 16.dp, bottom = 4.dp, start = if (onBack == null) 20.dp else 8.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back)) }
+            }
+            Text(title, style = MaterialTheme.typography.headlineLarge, maxLines = 1)
+        }
         content()
     }
 }
 
 @Composable
-private fun EmptyState(
+fun EmptyState(
     icon: ImageVector,
     title: String,
     body: String,
     action: (@Composable () -> Unit)? = null,
 ) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.BottomCenter) {
         Column(
             Modifier
                 .widthIn(max = 420.dp)
-                // Leaves room for the add button
-                .padding(bottom = 112.dp),
+                .padding(start = 24.dp, end = 24.dp, bottom = 112.dp, top = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -101,71 +102,85 @@ private fun EmptyState(
 }
 
 @Composable
+fun ConnectVault(onConnectVault: () -> Unit) {
+    EmptyState(
+        icon = Icons.Outlined.FolderOpen,
+        title = stringResource(R.string.connect_title),
+        body = stringResource(R.string.connect_body),
+        action = { FilledTonalButton(onClick = onConnectVault) { Text(stringResource(R.string.connect_vault)) } },
+    )
+}
+
+/** Pull down to read the vault again. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun Refreshable(content: @Composable () -> Unit) {
+    val state by Vault.state.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    PullToRefreshBox(isRefreshing = state.scanning, onRefresh = { scope.launch { Vault.scan() } }, modifier = Modifier.fillMaxSize()) {
+        content()
+    }
+}
+
+@Composable
 fun TodayScreen(onConnectVault: () -> Unit) {
+    val state by Vault.state.collectAsStateWithLifecycle()
     TabScreen(stringResource(R.string.tab_today)) {
-        EmptyState(
-            icon = Icons.Outlined.TaskAlt,
-            title = stringResource(R.string.today_empty_title),
-            body = stringResource(R.string.today_empty_body),
-            action = {
-                FilledTonalButton(onClick = onConnectVault) { Text(stringResource(R.string.connect_vault)) }
-            },
-        )
-    }
-}
-
-@Composable
-fun UpcomingScreen() {
-    TabScreen(stringResource(R.string.tab_upcoming)) {
-        EmptyState(
-            icon = Icons.Outlined.EventNote,
-            title = stringResource(R.string.upcoming_empty_title),
-            body = stringResource(R.string.upcoming_empty_body),
-        )
-    }
-}
-
-private data class BrowseEntry(val icon: ImageVector, val title: Int, val summary: Int)
-
-private val browseEntries = listOf(
-    BrowseEntry(Icons.Outlined.Inbox, R.string.browse_someday, R.string.browse_someday_summary),
-    BrowseEntry(Icons.Outlined.CalendarMonth, R.string.browse_calendar, R.string.browse_calendar_summary),
-    BrowseEntry(Icons.Outlined.ViewKanban, R.string.browse_kanban, R.string.browse_kanban_summary),
-    BrowseEntry(Icons.Outlined.GridView, R.string.browse_matrix, R.string.browse_matrix_summary),
-    BrowseEntry(Icons.Outlined.Description, R.string.browse_notes, R.string.browse_notes_summary),
-    BrowseEntry(Icons.Outlined.Tag, R.string.browse_tags, R.string.browse_tags_summary),
-)
-
-@Composable
-fun BrowseScreen(onOpen: () -> Unit) {
-    val compact = LocalAppSettings.current.density == Density.Compact
-    TabScreen(stringResource(R.string.tab_browse)) {
-        Column(
-            Modifier
-                .weight(1f)
-                .widthIn(max = 640.dp)
-                .fillMaxWidth()
-                .align(Alignment.CenterHorizontally)
-                // Anchored to the bottom so the entries stay near the thumb
-                .verticalScroll(rememberScrollState(), reverseScrolling = true)
-                .padding(bottom = 112.dp),
-            verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp, Alignment.Bottom),
-        ) {
-            browseEntries.forEach { entry ->
-                Surface(
-                    onClick = onOpen,
-                    shape = RoundedCornerShape(if (compact) 16.dp else 24.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    ListItem(
-                        leadingContent = { Icon(entry.icon, contentDescription = null) },
-                        headlineContent = { Text(stringResource(entry.title)) },
-                        supportingContent = if (compact) null else ({ Text(stringResource(entry.summary)) }),
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    )
+        when {
+            !state.loaded -> Unit
+            !state.connected -> ConnectVault(onConnectVault)
+            else -> {
+                val today = LocalDate.now()
+                val view = TaskViews.today(state.tasks, today)
+                val index = rememberTaskIndex(state.tasks)
+                val overdueTitle = stringResource(R.string.overdue)
+                val todayTitle = longDateLabel(today)
+                val doneTitle = stringResource(R.string.done_today)
+                val errorColor = MaterialTheme.colorScheme.error
+                Refreshable {
+                    if (view.overdue.isEmpty() && view.today.isEmpty() && view.doneToday.isEmpty()) {
+                        EmptyState(
+                            Icons.Outlined.CheckCircle,
+                            stringResource(R.string.today_clear_title),
+                            stringResource(R.string.today_clear_body),
+                        )
+                    } else {
+                        TaskLazyColumn {
+                            section(overdueTitle, view.overdue, index, color = errorColor, keyPrefix = "overdue")
+                            section(todayTitle, view.today, index, showDate = false, keyPrefix = "today")
+                            section(doneTitle, view.doneToday, index, keyPrefix = "done")
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+@Composable
+fun UpcomingScreen(onConnectVault: () -> Unit) {
+    val state by Vault.state.collectAsStateWithLifecycle()
+    TabScreen(stringResource(R.string.tab_upcoming)) {
+        when {
+            !state.loaded -> Unit
+            !state.connected -> ConnectVault(onConnectVault)
+            else -> {
+                val (soon, later) = TaskViews.upcoming(state.tasks, LocalDate.now())
+                val index = rememberTaskIndex(state.tasks)
+                val titles = soon.keys.associateWith { longDateLabel(it) }
+                val laterTitle = stringResource(R.string.later)
+                Refreshable {
+                    if (soon.isEmpty() && later.isEmpty()) {
+                        EmptyState(Icons.Outlined.EventNote, stringResource(R.string.upcoming_empty_title), stringResource(R.string.upcoming_empty_body))
+                    } else {
+                        TaskLazyColumn {
+                            soon.forEach { (day, tasks) -> section(titles.getValue(day), tasks, index, showDate = false, keyPrefix = day.toString()) }
+                            section(laterTitle, later, index, keyPrefix = "later")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

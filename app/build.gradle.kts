@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 val appVersion = providers.gradleProperty("appVersion").get()
@@ -86,6 +87,10 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.icons.extended)
     implementation(libs.material.kolor)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.work)
+    implementation(libs.glance.appwidget)
+    implementation(libs.glance.material3)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)
 }
