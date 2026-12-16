@@ -1,6 +1,6 @@
 # Doable: hoja de ruta
 
-> Estado: **1.0 publicada** (2026-12-16) · Creado: 2026-12-15
+> Estado: **1.0 publicada** (2026-12-16); lo que sigue está en "Después de la 1.0" y "Rediseño: Talonario" · Creado: 2026-12-15
 > Gestor de tareas para Android con la simplicidad de Google Tasks y lo mejor de Todoist, TickTick y Things: captura rápida en lenguaje natural ("pagar luz mañana 9am !alta #casa"), vistas Hoy / Próximos / Algún día, calendario, Kanban y matriz de Eisenhower, y recordatorios con acciones en la notificación. **La fuente de verdad son los `.md` de tu bóveda de Obsidian**, en el formato del plugin Tasks, así que las tareas se ven y se editan igual en el PC.
 
 Niveles de pensamiento (esfuerzo sugerido para Claude):
@@ -176,6 +176,216 @@ Cada fase termina con un APK de prueba instalable y una entrada en el CHANGELOG.
 - **Fase 6**: cuánto molesta en la práctica que Obsidian solo sincronice abierto.
 - **Fase 7**: el S24 Ultra ya convierte la escritura del S Pen en texto en cualquier campo ("S Pen a texto" del teclado Samsung). Si alcanza, la captura a mano es solo un botón que abre ese modo. Si no, ML Kit Digital Ink Recognition, que **descarga** sus modelos y chocaría con no tener `INTERNET`.
 
+## Después de la 1.0
+
+Lo que salió de usar la 1.0 y de mirar tu bóveda el 2026-12-16:
+
+- Fuera de las listas de lectura tienes **unas 50 tareas abiertas, todas sin fecha**. Son listas de pasos dentro de notas de proyecto, muchas escritas como `**Paso.** explicación` y con viñetas de detalle debajo.
+- Por eso hoy Hoy y Próximos salen vacíos, todo cae en Algún día, y los títulos muestran los `**` tal cual.
+- **Conclusión:** antes que funciones nuevas, la app tiene que ser buena con **proyectos y listas de pasos**, y ayudarte a **elegir qué hacer hoy** entre tareas sin fecha.
+
+Las fases siguen la numeración del plan. La 10 (Pro) y la 11 (Play) siguen pendientes y se reubican al final.
+
+### Fases
+
+| Fase | Contenido | Nivel | Estado |
+| --- | --- | --- | --- |
+| 12 | **Uso real y arreglos de la 1.0**: probar en el S24 con tu bóveda; medir el escaneo y si One UI retrasa alarmas (plan B: excluir de la optimización de batería); textos de la notificación en el idioma de la app; el + no debe tapar la última tarea; repetición visible en la fila ("cada día", no solo el ícono); deshacer también al completar y al posponer; primer día de la semana según el idioma | 🟡 | |
+| 13 | **Markdown en las tareas**: negrita, cursiva, `código`, enlaces y `[[wikilinks]]` dibujados en la fila y el detalle (el texto del archivo no cambia); el detalle muestra las viñetas y párrafos que cuelgan de la tarea como "notas" de solo lectura; tocar un wikilink abre esa nota en Obsidian o en Markdown Visor (elegible) | 🟠 | |
+| 14 | **Proyectos**: vista que agrupa por carpeta de proyecto (`10_Projects/NN_…`, `20_Areas/…`) con barra de progreso hechas/total y la próxima tarea pendiente; cada nota es una lista ordenada como en el archivo, con sus secciones (`##`) como encabezados; agregar una tarea al final de una sección; reordenar arrastrando (mueve la línea dentro de la nota) | 🟠 | |
+| 15 | **Planificar el día**: botón "Planificar hoy" que muestra atrasadas, lo que vence pronto y sugerencias de Algún día/proyectos, y con un toque les pone ⏳ hoy (programada, no vencida); "Mi día" se vacía solo al día siguiente; revisión semanal guiada (proyectos sin próxima tarea, tareas viejas sin tocar, atrasadas); 🛫 fecha de inicio que oculta la tarea hasta ese día | 🟠 | |
+| 16 | **Nota diaria**: opción para que la captura vaya a la nota diaria (`00_Inbox/DD-MMM-YYYY.md`, tu formato de Daily notes) en vez del Inbox, creándola con tu plantilla de Templater si no existe (solo variables simples de fecha); vista "Hoy en tu nota diaria" | 🟡 | |
+| 17 | **Vistas guardadas con la sintaxis de Tasks**: leer los bloques de consulta `tasks` de tus notas y mostrarlos como vistas (subconjunto: `not done`, `due/scheduled before/after/on`, `tag includes`, `path includes`, `priority is`, `sort by`, `group by`, `limit`); crear vistas desde la app que también funcionen en Obsidian (la app escribe el bloque en una nota "Vistas"); filtros rápidos en búsqueda (etiqueta, nota, prioridad, con o sin fecha) | 🟠 | |
+| 18 | **Más formas de capturar**: dictado por voz en la hoja de captura (`RecognizerIntent`, sin permiso `INTERNET` en la app); autocompletar `#etiqueta` y `@nota` mientras escribes; "Compartir" de un enlace guarda el título y la URL; plantillas de listas (p. ej. "Viaje", "Compras") que insertan varias tareas o una nota nueva; desmarcar todas las casillas de una lista reutilizable (maleta, compras) | 🟡 | |
+| 19 | **Dependencias y recordatorios avanzados**: elegir "bloqueada por…" desde el detalle (escribe 🆔/⛔ como Tasks) y ocultar las bloqueadas de Hoy; varios recordatorios por tarea (p. ej. el día antes); recordatorio que insiste cada X minutos hasta marcarla; recordatorio relativo a la fecha ("1 h antes") | 🟠 | |
+| 20 | **Tablet, widgets y reloj**: diseño de dos paneles en la Tab S9 (lista + detalle) y atajos de teclado; widget Próximos, widget de una nota o etiqueta, widget de hábitos y botón 1×1 de captura, con configuración al agregarlos; notificaciones y acciones en el Galaxy Watch (ya llegan; revisar que Hecha funcione) | 🟡 | |
+| 21 | **Seguridad e historia**: registro local de cada escritura (nota, línea antes/después, hora) con una pantalla "Historial" para revertir; respaldo/exportación de ajustes; leer los ajustes del plugin Tasks (`data.json`: filtro global, estados personalizados, fecha de hecho) para comportarse igual que en el PC | 🟠 | |
+| 22 | **Personalización pendiente del plan original**: qué hace cada deslizamiento, pestañas y orden de la barra, formato 12/24 h, opciones de posponer, selección múltiple con acciones de lote en la barra inferior, arrastrar en tablero y matriz | 🟡 | |
+| 23 | **Estadísticas**: completadas por día/semana (con el historial de ✅), rachas, proyectos que avanzan o están quietos; todo calculado de los archivos, sin guardar datos aparte | 🟢 | |
+| 10 | **Pro y propinas** (ver candidatas abajo) | 🟠 | Más adelante |
+| 11 | **Publicación en Play** | 🟡 | Más adelante |
+
+El orden entre estas fases y las del rediseño (24–30) está en "Rediseño: Talonario → Orden y versiones".
+
+### 🔬 Por verificar
+
+- **Fase 12**: si `lastModified` de SAF cambia de forma fiable cuando Obsidian Sync escribe en el S24; cuánto tarda el escaneo con la bóveda real.
+- **Fase 13**: que dibujar Markdown no confunda la búsqueda ni el parser (se busca en el texto limpio).
+- **Fase 16**: qué variables usa tu plantilla de Templater; si usa código de Templater más allá de fechas, la app crea la nota diaria vacía en vez de imitar la plantilla.
+- **Fase 17**: qué parte de la sintaxis de consultas de Tasks se usa en la práctica; lo no soportado se muestra como "esta vista solo funciona en Obsidian" en vez de inventar un resultado.
+- **Fase 18**: que el dictado funcione sin conexión en el S24 (reconocimiento en el dispositivo de Samsung o Google).
+- **Fase 21**: si el historial de escrituras crece demasiado; se limitaría a 30 días o a N entradas.
+
+### Candidatas a Pro (Fase 10)
+
+La base (leer, capturar, completar, recordatorios, Hoy/Próximos) queda siempre gratis. Candidatas: vistas guardadas (17), estadísticas (23), widgets extra (20), recordatorios avanzados (19), temas adicionales.
+
+### Ideas sueltas (sin fase aún)
+
+- Recordatorios por lugar ("al llegar a casa"): necesita permiso de ubicación en segundo plano; choca con la idea de una app mínima.
+- Bloques de tiempo en el calendario del teléfono (leer `CalendarContract` para ver huecos libres al planificar el día).
+- Importación única desde Google Tasks o Todoist (ya estaba en "Pendiente de decidir").
+- Panel lateral Edge de Samsung (su SDK está abandonado; probablemente no vale la pena).
+
+## Rediseño: Talonario (Fases 24–30)
+
+Planeado el 2026-12-28. Bookloft es una biblioteca con su cinta de marcapáginas; Inkvault es papel y tinta. Doable todavía no es nada en particular: usa el tema de fábrica de Material. Dirección propuesta, **por confirmar con las maquetas de la Fase 24**: **Talonario**.
+
+**La idea**: cada tarea es un ticket con su talón, como las comandas de una cocina o los números de una fila. El talón es de color y lleva la casilla; una línea perforada lo separa del resto. **Completar es cortar el ticket.** Los tickets de un mismo proyecto vienen pegados en una tira, y cada proyecto es un talonario de otro color.
+
+**Por qué calza con esta app**
+
+- El gesto ya existe: deslizar a la derecha completa. Con el corte, el gesto y el dibujo dicen lo mismo.
+- Tus tareas son listas de pasos dentro de proyectos. La tira muestra que van juntas y el color dice de qué proyecto son, sin leer el nombre de la nota en cada fila.
+- No se confunde con las otras dos: nada de papel crema, letra con serifa, tinta ni trazos a mano. Es una herramienta de mostrador: colores planos, números grandes y movimientos secos.
+
+### Qué se ve genérico hoy
+
+| Hoy | Problema |
+| --- | --- |
+| Colores del fondo de pantalla, activados de fábrica | La app no tiene color propio: cambia con el fondo y se ve igual que cualquier otra |
+| Letra y formas de fábrica de Material | Nada la distingue de Capturas ni de las pantallas del sistema |
+| Todas las filas son la misma tarjeta gris redondeada | Un paso de proyecto, un hábito y algo atrasado pesan lo mismo |
+| Prioridad solo por el color del borde de la casilla | No se entiende sin ver colores, y sobre fondo claro la media queda en 1.8:1 y la alta en 2.4:1 (el mínimo es 3:1) |
+| Completar no tiene un momento propio | La fila vuelve a su lugar y la lista se actualiza. El tachado que se desliza, el + que se vuelve hoja y la transición al detalle estaban en el plan original y no se hicieron |
+| Explorar es un menú de 9 entradas iguales | Lo que más usarías (proyectos) queda al mismo nivel que Completadas |
+
+### Reglas que no cambian
+
+- **El rediseño no toca tus notas.** Colores, talones y números son solo de la app; en el `.md` no se escribe nada nuevo.
+- **No se pierde ninguna función** de la 1.0. "Dónde queda cada cosa" es la lista de control.
+- Inglés y español, claro, oscuro y sistema, colores del fondo de pantalla como opción, una mano, y sin permisos nuevos.
+- Material 3 sigue debajo (diálogos, campos, accesibilidad), con los colores, formas y letra de Talonario.
+- **Una sola cosa llamativa: el corte.** Todo lo demás es plano y callado. Sin sombras de papel, texturas ni manchas.
+
+### Sistema visual
+
+| Pieza | Día: mostrador | Noche: turno de noche |
+| --- | --- | --- |
+| Fondo | `#DCE5EE` | `#0E1626` |
+| Ticket | `#FFFFFF` | `#1A2438` |
+| Texto | `#14213A` | `#E8EDF7` |
+| Texto secundario | `#4C5B75` | `#A3B0C8` |
+| Marca (botones, pestaña activa) | `#1F6B4A` | `#7FD3A8` |
+| Sello (atrasada, borrar) | `#B3261E` | `#FF9C8F` |
+
+Talones, uno por proyecto:
+
+| Talón | Día | Noche |
+| --- | --- | --- |
+| Amarillo | `#F5C93A` | `#C79A14` |
+| Rosa | `#F29AB0` | `#C96A84` |
+| Celeste | `#86BFEA` | `#5090C0` |
+| Verde | `#8CCB9B` | `#4F9C68` |
+| Naranja | `#F5A05C` | `#C9742F` |
+| Lila | `#BBA5EA` | `#8D74C4` |
+
+- **Contraste** (calculado): textos, marca y sello dan 5.1:1 o más sobre el fondo y sobre el ticket. Lo que va encima del talón (casilla, números) es siempre oscuro: 7.4:1 o más de día y 4.7:1 o más de noche. El color del talón es una ayuda: el nombre del proyecto siempre está también escrito.
+- **Letra: Archivo** (OFL-1.1). Es variable en peso y en **ancho**, así que una sola familia da toda la voz: ancha y pesada en títulos y números grandes, normal en las tareas, angosta en fechas y datos. Pesa 659 KB completa; el APK de hoy, 5.4 MB, así que se recorta a latín.
+- **Forma**: esquinas de 6 dp, línea perforada entre talón y ticket, y una muesca en cada extremo de la perforación. Las tareas seguidas de una misma nota se pegan en una tira, sin espacio entre ellas.
+- **Prioridad por marcas, no por color**: una, dos o tres barras cortas en el talón (media, alta, máxima); baja y mínima, un punto. Se entiende sin ver colores.
+- **Atrasada**: la fecha va en rojo sello, con la palabra. No se tiñe toda la fila.
+- **Íconos propios** para la barra y las acciones, de trazo recto y del mismo peso.
+
+### Los momentos
+
+| Momento | Cómo se ve |
+| --- | --- |
+| Completar (deslizando) | La perforación se abre siguiendo el dedo y el ticket se suelta con un "tac" de vibración. La tira se cierra |
+| Completar (tocando la casilla) | El talón se marca y el corte corre solo, en menos de 350 ms |
+| Capturar | El + se abre como un ticket en blanco. Fecha, hora, prioridad y proyecto se imprimen en él mientras escribes, y el talón toma el color del proyecto. Al guardar, el ticket va a su día |
+| Posponer | Un fechador, como los sellos de oficina: los números del día giran hasta la fecha nueva |
+| Hechas hoy | Un montón de talones de colores al final de Hoy. Tocarlo muestra la lista |
+| Terminar todo lo de hoy | "Cierre del día": un recibo corto con lo que hiciste, por proyecto. Se puede compartir como imagen |
+| Pomodoro | Una tira que se consume minuto a minuto, en vez del anillo |
+
+Con las animaciones del sistema apagadas, todo cambia sin movimiento. Deshacer vuelve a pegar el ticket.
+
+### Voz
+
+Frases cortas, de alguien que trabaja al lado tuyo. Sin signos de exclamación ni felicitaciones por cada tarea. Los botones dicen lo que hacen, y se llaman igual en todas partes. "Ticket" y "talonario" son la forma, no vocabulario: en la app se sigue diciendo **tarea** y **proyecto**.
+
+| Lugar | Hoy | Propuesto (ES) | Propuesto (EN) |
+| --- | --- | --- | --- |
+| Hoy, sin nada con fecha | "Nada atrasado y nada para hoy." | "Nada con fecha para hoy. Tienes 12 pasos esperando en 4 proyectos." + **Planificar hoy** | "Nothing dated for today. 12 steps are waiting in 4 projects." + **Plan today** |
+| Todo hecho | "Todo listo por hoy" | "Listo por hoy. 7 tareas hechas." + **Ver el cierre** | "Done for today. 7 tasks finished." + **See the recap** |
+| Conflicto | "La nota cambió" | "Esta tarea cambió en otro lado. No se tocó nada." | "This task changed somewhere else. Nothing was touched." |
+
+### Dónde queda cada cosa
+
+| Hoy | En Talonario |
+| --- | --- |
+| Pestañas Hoy · Próximos · Explorar · Ajustes | **Hoy · Próximos · Proyectos · Explorar**. Proyectos es la vista de la Fase 14 |
+| Ajustes | Última fila de Explorar. Dentro, la bóveda pasa a tener pantalla propia: hoy queda arriba del todo, lejos del pulgar |
+| Buscar (entrada de Explorar) | Campo fijo abajo en Explorar, con las vistas encima |
+| Tablero, matriz, calendario | Explorar → Vistas, con una miniatura de cada una en vez de ícono y descripción |
+| Notas, Etiquetas, Algún día, Hábitos, Completadas | Explorar → Listas, con su cantidad |
+| Botón + de 96 dp | Uno más chico, unido a la barra del lado de tu mano, que no tapa la lista |
+| Color de acento (6) y colores del fondo | Conjuntos de color; "Del sistema" es uno más |
+
+### Fases
+
+| Fase | Contenido | Nivel | Estado |
+| --- | --- | --- | --- |
+| 24 | **Maquetas**: Hoy, Proyectos, captura y detalle, de día y de noche, con tareas parecidas a las tuyas. Incluye una prueba en movimiento del corte | 🟠 | |
+| 25 | **Base**: colores, letra, formas, íconos y resortes en el tema; ajustes nuevos y paso desde los actuales | 🟠 | |
+| 26 | **El ticket**: fila nueva, tiras, corte, prioridad por marcas y el montón de hechas | 🟠 | |
+| 27 | **Barra y pantallas**: pestañas nuevas, Explorar, Hoy y Próximos | 🟠 | |
+| 28 | **Captura, detalle y fechador** | 🟠 | |
+| 29 | **Estilo y bienvenida**: conjuntos de color, color por proyecto, primera apertura guiada | 🟡 | |
+| 30 | **Fuera de la app y cierre**: ícono, arranque, widget, Pomodoro, cierre del día, accesibilidad, fluidez y documentación | 🟠 | |
+
+**Fase 24 — Maquetas (🟠)**
+- Se comparan con la app de hoy lado a lado, y con una alternativa por si Talonario no convence (ver "Pendiente de decidir").
+- Hay que resolver ahí: si el talón va a la izquierda, donde se espera una casilla, o del lado de tu pulgar; y si una lista de 50 tareas se ve ordenada o recargada.
+- **Listo cuando**: elegiste dirección y las maquetas quedan como referencia.
+
+**Fase 25 — Base (🟠)**
+- `ui/theme/`: `Palette.kt`, `Type.kt`, `Shapes.kt`, `Motion.kt` e `Icons.kt`. El esquema de Material se arma con estos colores; MaterialKolor sale del proyecto.
+- Paso desde la 1.0: el acento elegido va al conjunto más cercano. Quien nunca tocó el color empieza en Talonario; quien activó a mano los colores del fondo los conserva.
+- **Listo cuando**: un test comprueba el contraste de todas las combinaciones y otro que los ajustes de la 1.0 pasan bien.
+
+**Fase 26 — El ticket (🟠)**
+- `TaskRow` se rehace. El corte se dibuja en la fase de dibujo, sin volver a medir la lista en cada cuadro.
+- El corte sigue al dedo y se puede arrepentir a mitad de camino. La línea se escribe al soltar, no antes.
+- Si la escritura falla o hay conflicto, el ticket vuelve a su lugar.
+- **Listo cuando**: funciona con 1, 50 y 600 tareas, en densidad cómoda y compacta, y con letra al 200 %.
+
+**Fase 27 — Barra y pantallas (🟠)**
+- Encabezado de Hoy con el número del día en grande y los talones que faltan. Al desplazar se achica, para no gastar un quinto de la pantalla.
+- Próximos con el día en el margen y sus tickets al lado.
+- **Listo cuando**: está todo lo de "Dónde queda cada cosa" y se llega con los mismos toques o menos.
+
+**Fase 28 — Captura, detalle y fechador (🟠)**
+- Accesos a fecha, prioridad, etiqueta y proyecto en la hoja de captura (estaban en el plan original y faltan).
+- El detalle es el mismo ticket, agrandado con transición compartida. Primero lo que más se cambia (fecha, prioridad); inicio, programada y repetición, plegadas si están vacías.
+- **Listo cuando**: cada campo de hoy sigue ahí y editar una fecha toma los mismos toques o menos.
+
+**Fase 29 — Estilo y bienvenida (🟡)**
+- Conjuntos: Mostrador (de fábrica), Copia carbón (blanco, amarillo y rosa), Una tinta (un solo color para todos los talones) y Del sistema.
+- El color de cada proyecto se asigna solo y se cambia manteniéndolo pulsado. Se guarda en la app.
+- Bienvenida en 3 pasos: qué hace, elegir la bóveda, y qué carpetas leer mostrando cuántas tareas trae cada una (así las listas de lectura no aparecen de sorpresa).
+
+**Fase 30 — Fuera de la app y cierre (🟠)**
+- Ícono: un ticket verde con el check recortado, y versión monocromática. El verde de hoy se mantiene para que lo reconozcas.
+- Widget con los mismos tickets, arranque, atajo y mosaico.
+- TalkBack: completar, posponer y abrir como acciones de cada fila; contraste y letra al 200 % en todos los conjuntos.
+- Fluidez en el S24 y la Tab S9: menos del 1 % de cuadros tarde a 120 Hz al desplazar y al cortar.
+- README con capturas y CHANGELOG en inglés y español.
+
+### Orden y versiones
+
+Las pantallas nuevas (13, 14 y 15) conviene hacerlas ya con el diseño definitivo, para no pintarlas dos veces.
+
+| Versión | Fases | Qué trae |
+| --- | --- | --- |
+| 1.0.1 | 12 | Arreglos de la 1.0 y prueba en el S24 |
+| 1.1.0 | 24, 25, 26, 13, 27, 14 | Aspecto nuevo, Markdown en las tareas y Proyectos |
+| 1.2.0 | 28, 29, 15, 30 | Captura y detalle nuevos, estilo, planificar el día y cierre |
+| 1.3.0 en adelante | 17, 21 y el resto | Vistas guardadas, historial y lo demás |
+
+El trabajo va en la rama `talonario`. "Doable Dev" se instala junto a la 1.0, conectada a una carpeta de prueba. Cada fase termina con un APK de prueba.
+
 ## Riesgos
 
 | Riesgo | Mitigación |
@@ -186,9 +396,17 @@ Cada fase termina con un APK de prueba instalable y una entrada en el CHANGELOG.
 | Recordatorios que no llegan (batería de One UI, tareas del PC sin sincronizar) | Alarmas exactas, plan B de batería, aviso de "Obsidian sin abrir hace X horas" si lo pides |
 | Ruido de checkboxes que no son tareas | Carpetas excluidas por defecto (listas de libros), ignorar nota desde la app |
 | Tareas duplicadas | Detectar copias en conflicto de Obsidian Sync |
+| El rediseño recarga la lista o cansa con el uso | Maquetas con listas largas antes de programar; una sola animación llamativa y de menos de 350 ms; conjunto "Una tinta" y densidad compacta |
 | Cambios del formato del plugin Tasks | Lector tolerante; lo desconocido se conserva; tests con archivos reales |
 
 ## Pendiente de decidir
 
 - **Importar desde otra app**: si hoy tienes tareas en Google Tasks, Todoist u otra, una importación única a `00_Inbox/Tareas.md` (se agregaría como fase opcional).
-- **Qué es Pro** (Fase 10).
+- **Qué es Pro** (Fase 10): ver candidatas en "Después de la 1.0".
+- **Visor para los wikilinks** (Fase 13): abrir en Obsidian, en Markdown Visor, o dejarlo elegible en Ajustes.
+- **Planificar hoy** (Fase 15): ¿usa ⏳ programada (se ve en el PC) o una marca solo de la app? Recomendado ⏳, para que el PC muestre lo mismo.
+- **Dirección del rediseño** (Fase 24). Recomendado: Talonario. Alternativas:
+  - **Tablero de salidas**: Próximos como los paneles de un aeropuerto, con fechas que giran. Muy llamativo, pero depende de que las tareas tengan fecha, y las tuyas no tienen.
+  - **Resaltador**: solo texto grande, y completar pasa un marcador encima. Es la más limpia, pero queda cerca de Inkvault.
+- **Lado del talón** (Fase 24): a la izquierda o del lado de tu mano dominante.
+- **Nombre del conjunto de fábrica y de los demás** (Fase 29).
