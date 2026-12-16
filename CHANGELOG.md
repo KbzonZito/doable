@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-16
+
 - Conecta tu bóveda de Obsidian: Doable lee cada casilla (menos las carpetas excluidas) y escribe los cambios en la misma línea, en el formato del plugin Tasks, para que el PC vea lo mismo.
 - Hoy (atrasadas, hoy y hechas hoy) y Próximos (agenda por día); deslizar a la derecha completa y a la izquierda pospone.
 - Captura rápida en lenguaje natural, en español e inglés: “comprar pan mañana 10am !alta #casa”, repeticiones como “cada lunes” y @nota de destino; lo reconocido se muestra como chips que puedes descartar. Las tareas nuevas van a 00_Inbox/Tareas.md.

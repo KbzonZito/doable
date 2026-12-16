@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-16
+
 - Connect your Obsidian vault: Doable reads every checkbox (except excluded folders) and writes changes back to the same line, in the Tasks plugin format, so your computer sees the same thing.
 - Today (overdue, today and done today) and Upcoming (a day-by-day agenda); swipe right to complete and left to postpone.
 - Natural-language quick capture in English and Spanish: “buy bread tomorrow 10am !high #home”, repeats like “every monday” and an @note destination; what is understood shows as chips you can dismiss. New tasks go to 00_Inbox/Tareas.md.
