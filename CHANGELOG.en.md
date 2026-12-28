@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-28
+
 - Undo also works after completing and postponing. The note goes back to exactly how it was, even if the task repeats and the next one had already been created.
 - Notifications, their buttons and the widget use the language picked in Doable, even if the phone uses another.
 - `@note` now picks the destination note in quick capture, as the help said; before, only `>note` worked.

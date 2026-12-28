@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-28
+
 - Deshacer también al completar y al posponer. La nota vuelve a quedar exactamente como estaba, incluso si la tarea se repite y ya se había creado la siguiente.
 - Las notificaciones, sus botones y el widget usan el idioma elegido en Doable, aunque el teléfono esté en otro.
 - `@nota` ya elige la nota de destino en la captura rápida, como decía la ayuda; antes solo funcionaba `>nota`.
