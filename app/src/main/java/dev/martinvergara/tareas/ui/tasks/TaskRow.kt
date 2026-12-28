@@ -58,6 +58,7 @@ import dev.martinvergara.tareas.settings.LocalAppSettings
 import dev.martinvergara.tareas.ui.components.rememberTick
 import dev.martinvergara.tareas.ui.dateLabel
 import dev.martinvergara.tareas.ui.priorityColor
+import dev.martinvergara.tareas.ui.recurrenceLabel
 import dev.martinvergara.tareas.ui.timeLabel
 import java.time.LocalDate
 
@@ -218,7 +219,7 @@ private fun Details(item: IndexedTask, context: RowContext, showNote: Boolean, s
             val label = if (showDate && r.toLocalDate() == (task.due ?: task.scheduled)) timeLabel(r.toLocalTime()) else "${dateLabel(r.toLocalDate(), today)} ${timeLabel(r.toLocalTime())}"
             add { Meta(Icons.Outlined.Alarm, label, muted) }
         }
-        if (task.recurrence != null) add { Meta(Icons.Outlined.Repeat, null, muted) }
+        task.recurrence?.let { rule -> add { Meta(Icons.Outlined.Repeat, recurrenceLabel(rule), muted) } }
         context.subtasks?.let { (done, total) -> add { Meta(Icons.Outlined.AccountTree, "$done/$total", muted) } }
         if (context.blocked) add { Meta(Icons.Outlined.Lock, stringResource(R.string.blocked), muted) }
         if (showNote) add { Meta(Icons.Outlined.Description, item.noteName, muted) }

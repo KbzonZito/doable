@@ -12,6 +12,19 @@ class QuickAddParserTest {
     // Martes 15 de diciembre de 2026, 10:00
     private val now = LocalDateTime.of(2026, 12, 15, 10, 0)
     private fun parse(text: String) = QuickAddParser.parse(text, now)
+    @Test
+    fun alwaysOneLine() = assertEquals("Comprar pan y leche", parse("comprar pan\ny leche\n").description)
+
+    @Test
+    fun noteWithAtSign() {
+        val r = parse("comprar pan mañana @Casa")
+        assertEquals("Casa", r.note)
+        assertEquals("Comprar pan", r.description)
+        assertEquals("Mi nota", parse("algo @[[Mi nota]]").note)
+        assertEquals("Casa", parse("algo >Casa").note)
+        assertEquals(null, parse("escribir a ana@correo.cl").note)
+    }
+
     private fun d(text: String) = LocalDate.parse(text)
 
     @Test

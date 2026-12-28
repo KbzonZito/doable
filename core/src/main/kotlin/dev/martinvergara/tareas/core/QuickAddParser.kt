@@ -15,8 +15,8 @@ import java.time.temporal.TemporalAdjusters
  * "pagar luz mañana 9am !alta #casa", "regar cada 3 días después de completarla",
  * "standup every weekday at 9:30 >Trabajo".
  *
- * Reconoce fechas, horas, prioridad, repetición, etiquetas y la nota de destino (`>Nota` o
- * `>[[Nota con espacios]]`). Cada trozo reconocido se devuelve como [Token] para resaltarlo
+ * Reconoce fechas, horas, prioridad, repetición, etiquetas y la nota de destino (`@Nota` o
+ * `>Nota`, y `@[[Nota con espacios]]`). Cada trozo reconocido se devuelve como [Token] para resaltarlo
  * mientras se escribe; [ignored] permite descartar uno que se reconoció por error.
  */
 object QuickAddParser {
@@ -236,7 +236,7 @@ object QuickAddParser {
 
     private val PRIORITY = rx("""(?<!\S)(!!!|!!|!(?:${fold("urgente|maxima|max")}|urgent|highest|0|alta|high|1|media|medium|med|2|baja|low|3|${fold("minima|min")}|lowest|4))$E""")
     private val TAG = Regex("""(?<!\S)#([^\s#!@$%^&*(),.?":{}|<>]+)""")
-    private val NOTE = Regex("""(?<!\S)>(?:\[\[([^\]]+)]]|(\S+))""")
+    private val NOTE = Regex("""(?<!\S)[>@](?:\[\[([^\]]+)]]|(\S+))""")
 
     private fun priorityOf(text: String): Priority {
         val word = TaskViews.normalize(text.removePrefix("!"))
@@ -292,11 +292,12 @@ object QuickAddParser {
         // Una repetición sin fecha empieza en su primera ocurrencia (hoy incluido)
         if (due == null && recurrence != null) due = recurrence.copy(whenDone = false).next(today.minusDays(1))
 
-        // La descripción es el texto sin los tokens (las etiquetas se quedan, como en Obsidian)
+        // La descripción es el texto sin los tokens (las etiquetas se quedan, como en Obsidian),
+        // siempre en una sola línea: un salto partiría la tarea en la nota
         val removable = tokens.filter { it.kind != Kind.Tag }.sortedByDescending { it.start }
         var description = input
         for (token in removable) description = description.removeRange(token.start, token.end)
-        description = description.replace(Regex("""\s{2,}"""), " ").trim().trim(',').trim()
+        description = description.replace(Regex("""\s+"""), " ").trim().trim(',').trim()
             .replace(Regex("""\s+([,.;:])"""), "$1")
 
         return Result(

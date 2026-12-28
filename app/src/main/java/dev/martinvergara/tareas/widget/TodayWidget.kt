@@ -42,6 +42,7 @@ import dev.martinvergara.tareas.R
 import dev.martinvergara.tareas.core.IndexedTask
 import dev.martinvergara.tareas.core.TaskViews
 import dev.martinvergara.tareas.quickadd.QuickAddActivity
+import dev.martinvergara.tareas.settings.localized
 import dev.martinvergara.tareas.vault.Vault
 import java.time.LocalDate
 
@@ -53,8 +54,8 @@ class TodayWidget : GlanceAppWidget() {
         val today = TaskViews.today(Vault.state.value.tasks, LocalDate.now())
         val tasks = today.overdue + today.today
         val overdue = today.overdue.map { it.key }.toSet()
-        val title = context.getString(R.string.tab_today)
-        val empty = context.getString(R.string.widget_empty)
+        val title = context.localized().getString(R.string.tab_today)
+        val empty = context.localized().getString(R.string.widget_empty)
         provideContent {
             GlanceTheme {
                 Content(title, empty, tasks, overdue)

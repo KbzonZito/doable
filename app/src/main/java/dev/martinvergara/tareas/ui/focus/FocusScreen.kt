@@ -54,6 +54,7 @@ import androidx.core.app.NotificationCompat
 import dev.martinvergara.tareas.R
 import dev.martinvergara.tareas.core.IndexedTask
 import dev.martinvergara.tareas.reminders.Notifications
+import dev.martinvergara.tareas.settings.localized
 import dev.martinvergara.tareas.ui.components.rememberTick
 import kotlinx.coroutines.delay
 
@@ -197,7 +198,7 @@ class FocusEndReceiver : BroadcastReceiver() {
             context, FOCUS_ID,
             NotificationCompat.Builder(context, Notifications.REMINDERS)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(context.getString(if (resting) R.string.focus_rest_over else R.string.focus_over))
+                .setContentTitle(context.localized().getString(if (resting) R.string.focus_rest_over else R.string.focus_over))
                 .setContentText(intent.getStringExtra("title"))
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

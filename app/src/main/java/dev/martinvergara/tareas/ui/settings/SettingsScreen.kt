@@ -1,6 +1,8 @@
 package dev.martinvergara.tareas.ui.settings
 
+import android.content.Context
 import android.content.Intent
+import android.os.PowerManager
 import android.net.Uri
 import android.provider.Settings
 import androidx.appcompat.app.AppCompatDelegate
@@ -64,6 +66,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -74,6 +77,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import dev.martinvergara.tareas.BuildConfig
 import dev.martinvergara.tareas.R
 import dev.martinvergara.tareas.reminders.Notifications
+import dev.martinvergara.tareas.reminders.ReminderDelay
 import dev.martinvergara.tareas.reminders.ReminderScheduler
 import dev.martinvergara.tareas.reminders.snoozeLabel
 import dev.martinvergara.tareas.settings.Accent
@@ -114,11 +118,15 @@ fun SettingsScreen(onPickVault: () -> Unit) {
     // Permissions can change in system settings while the app is in the background
     var exactAlarms by remember { mutableStateOf(ReminderScheduler.canScheduleExact(context)) }
     var notifications by remember { mutableStateOf(Notifications.canPost(context)) }
+    var lateMinutes by remember { mutableStateOf(ReminderDelay.lastMinutes(context)) }
+    var batteryLimited by remember { mutableStateOf(isBatteryLimited(context)) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             exactAlarms = ReminderScheduler.canScheduleExact(context)
             notifications = Notifications.canPost(context)
+            lateMinutes = ReminderDelay.lastMinutes(context)
+            batteryLimited = isBatteryLimited(context)
         }
     }
 
@@ -143,6 +151,12 @@ fun SettingsScreen(onPickVault: () -> Unit) {
                         stringResource(R.string.vault_summary, vault.tasks.count { it.task.isOpen }, vault.notes.size, last),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (vault.lastScan > 0) {
+                        Text(
+                            stringResource(R.string.vault_scan_time, vault.scanMillis / 1000f),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     vault.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilledTonalButton(onClick = { scope.launch { Vault.scan() } }, enabled = !vault.scanning) { Text(stringResource(R.string.rescan)) }
@@ -206,6 +220,11 @@ fun SettingsScreen(onPickVault: () -> Unit) {
                 if (!exactAlarms) {
                     PermissionRow(stringResource(R.string.exact_alarms_off)) {
                         context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
+                    }
+                }
+                if (exactAlarms && batteryLimited && lateMinutes >= ReminderDelay.LATE_MINUTES) {
+                    PermissionRow(pluralStringResource(R.plurals.reminder_late, lateMinutes, lateMinutes)) {
+                        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
                     }
                 }
                 Label(stringResource(R.string.snooze_for))
@@ -416,6 +435,9 @@ private fun AccentPicker(selected: Accent, onSelect: (Accent) -> Unit) {
         }
     }
 }
+
+private fun isBatteryLimited(context: Context) =
+    !context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
 
 private enum class Language(val tag: String) { System(""), English("en"), Spanish("es") }
 

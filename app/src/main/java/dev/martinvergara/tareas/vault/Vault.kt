@@ -10,6 +10,7 @@ import dev.martinvergara.obsidian.Task
 import dev.martinvergara.obsidian.TaskActions
 import dev.martinvergara.obsidian.TextDecoder
 import dev.martinvergara.tareas.core.IndexedTask
+import dev.martinvergara.tareas.core.LineBlock
 import dev.martinvergara.tareas.core.NoteParser
 import dev.martinvergara.tareas.core.VaultFilter
 import dev.martinvergara.tareas.reminders.ReminderScheduler
@@ -44,6 +45,8 @@ data class VaultState(
     val notes: List<String> = emptyList(),
     val scanning: Boolean = false,
     val lastScan: Long = 0,
+    /** How long the last scan took, in milliseconds. */
+    val scanMillis: Long = 0,
     val error: String? = null,
     /** Files Doable changed that Obsidian has not picked up yet. */
     val pendingUpload: Int = 0,
@@ -55,11 +58,19 @@ sealed interface VaultEvent {
     /** The line changed outside the app since it was read; [wanted] is what the app tried to write. */
     data class Conflict(val task: IndexedTask, val wanted: List<String>) : VaultEvent
     data class Deleted(val undo: Undo) : VaultEvent
+    data class Completed(val undo: Undo) : VaultEvent
+    /** [day] is null when the dates were removed. */
+    data class Postponed(val undo: Undo, val day: LocalDate?) : VaultEvent
+    /** Undo found the note changed: nothing was written. */
+    data object UndoFailed : VaultEvent
     data class Failed(val message: String) : VaultEvent
 }
 
-/** Enough to put deleted lines back where they were. */
-data class Undo(val notePath: String, val line: Int, val lines: List<String>)
+/**
+ * Enough to take back a change: [lines] go back to [line]. If [written] is not empty, they
+ * replace those lines (what the app wrote); if it is empty, they were deleted and are inserted.
+ */
+data class Undo(val notePath: String, val line: Int, val lines: List<String>, val written: List<String> = emptyList())
 
 @Serializable
 private data class CachedFile(
@@ -179,6 +190,8 @@ object Vault {
         val settings = settingsRepository.current()
         val access = access(settings) ?: run { publish(settings); return }
         _state.update { it.copy(scanning = true) }
+        val started = android.os.SystemClock.elapsedRealtime()
+        var took = 0L
         try {
             mutex.withLock {
                 withContext(Dispatchers.IO) {
@@ -205,10 +218,11 @@ object Vault {
                     files = next
                     PendingUploads.reconcile(app, files.mapValues { it.value.lastModified })
                     reindexAll(settings.filter)
+                    took = android.os.SystemClock.elapsedRealtime() - started
                 }
             }
             afterChange(settings)
-            _state.update { it.copy(lastScan = System.currentTimeMillis()) }
+            _state.update { it.copy(lastScan = System.currentTimeMillis(), scanMillis = took) }
         } catch (e: Exception) {
             Log.w(TAG, "Scan failed", e)
             publish(settings, error = e.message ?: e.javaClass.simpleName)
@@ -273,24 +287,29 @@ object Vault {
         return ok
     }
 
-    private suspend fun replaceTask(task: IndexedTask, replacement: List<Task>): Boolean {
+    /** [undoable] builds the event that offers to take the change back. */
+    private suspend fun replaceTask(task: IndexedTask, replacement: List<Task>, undoable: ((Undo) -> VaultEvent)? = null): Boolean {
         val lines = replacement.map { it.toLine() }
-        return editNote(task, lines) { bytes ->
-            (LineEditor.replace(bytes, task.line, task.raw, lines) as? EditResult.Changed)?.bytes
+        var at = task.line
+        val ok = editNote(task, lines) { bytes ->
+            (LineEditor.replace(bytes, task.line, task.raw, lines) as? EditResult.Changed)?.let { at = it.line; it.bytes }
         }
+        if (ok && undoable != null) _events.tryEmit(undoable(Undo(task.notePath, at, listOf(task.raw), lines)))
+        return ok
     }
 
-    suspend fun complete(task: IndexedTask): Boolean {
+    /** [offerUndo]: from the app's own screens, not from a notification or the widget. */
+    suspend fun complete(task: IndexedTask, offerUndo: Boolean = false): Boolean {
         val settings = settingsRepository.current()
-        return replaceTask(task, TaskActions.complete(task.task, LocalDate.now(), settings.setDoneDate))
+        return replaceTask(task, TaskActions.complete(task.task, LocalDate.now(), settings.setDoneDate), if (offerUndo) VaultEvent::Completed else null)
     }
 
     suspend fun reopen(task: IndexedTask) = replaceTask(task, listOf(TaskActions.reopen(task.task)))
 
-    suspend fun toggle(task: IndexedTask) = if (task.task.isOpen) complete(task) else reopen(task)
+    suspend fun toggle(task: IndexedTask) = if (task.task.isOpen) complete(task, offerUndo = true) else reopen(task)
 
     suspend fun setStatus(task: IndexedTask, status: Char): Boolean = when (status) {
-        'x' -> complete(task)
+        'x' -> complete(task, offerUndo = true)
         '-' -> replaceTask(task, listOf(TaskActions.cancel(task.task, LocalDate.now())))
         else -> replaceTask(task, listOf(task.task.copy(status = status, done = null, cancelled = null)))
     }
@@ -305,7 +324,8 @@ object Vault {
             t.due != null || (t.scheduled == null) -> t.copy(due = day, reminder = t.reminder?.let { day.atTime(it.toLocalTime()) })
             else -> t.copy(scheduled = day, reminder = t.reminder?.let { day.atTime(it.toLocalTime()) })
         }.let { if (day != null && it.start?.isAfter(day) == true) it.copy(start = null) else it }
-        return update(task, moved)
+        if (moved == task.task) return true
+        return replaceTask(task, listOf(moved)) { VaultEvent.Postponed(it, day) }
     }
 
     /** Moves the reminder [minutes] from now (from a notification). */
@@ -329,20 +349,33 @@ object Vault {
     suspend fun undo(undo: Undo): Boolean {
         val settings = settingsRepository.current()
         val access = access(settings) ?: return false
-        mutex.withLock {
-            withContext(Dispatchers.IO) {
-                val file = files[undo.notePath] ?: return@withContext
-                val bytes = access.read(file.documentId)
-                val lines = LineEditor.lines(bytes)
-                val result = if (undo.line < lines.size && !(undo.line == lines.size - 1 && lines.last().isEmpty())) {
-                    (LineEditor.insertBefore(bytes, undo.line, lines[undo.line], undo.lines) as? EditResult.Changed)?.bytes
-                } else {
-                    LineEditor.append(bytes, undo.lines)
-                }
-                if (result != null) writeFile(access, file, result, settings.filter)
-            }
+        val ok = try {
+            mutex.withLock { withContext(Dispatchers.IO) { undoLocked(access, undo, settings.filter) } }
+        } catch (e: Exception) {
+            Log.w(TAG, "Undo failed", e)
+            false
         }
+        if (!ok) _events.tryEmit(VaultEvent.UndoFailed)
         afterChange(settings)
+        return ok
+    }
+
+    private suspend fun undoLocked(access: VaultAccess, undo: Undo, filter: VaultFilter): Boolean {
+        val file = files[undo.notePath] ?: return false
+        val bytes = access.read(file.documentId)
+        val lines = LineEditor.lines(bytes)
+        val result = if (undo.written.isNotEmpty()) {
+            LineBlock.restore(bytes, undo.line, undo.written, undo.lines)
+        } else if (undo.line < lines.size && !(undo.line == lines.size - 1 && lines.last().isEmpty())) {
+            (LineEditor.insertBefore(bytes, undo.line, lines[undo.line], undo.lines) as? EditResult.Changed)?.bytes
+        } else {
+            LineEditor.append(bytes, undo.lines)
+        }
+        if (result == null) {
+            refreshFile(access, file, bytes, filter)
+            return false
+        }
+        writeFile(access, file, result, filter)
         return true
     }
 

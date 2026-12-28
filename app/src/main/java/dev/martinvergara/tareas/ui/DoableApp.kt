@@ -64,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -90,6 +91,7 @@ import dev.martinvergara.tareas.ui.tasks.MoreSheet
 import dev.martinvergara.tareas.ui.tasks.PostponeSheet
 import dev.martinvergara.tareas.ui.tasks.TaskDetailSheet
 import dev.martinvergara.tareas.ui.tasks.TaskHandlers
+import dev.martinvergara.tareas.vault.Undo
 import dev.martinvergara.tareas.vault.Vault
 import dev.martinvergara.tareas.vault.VaultEvent
 import kotlinx.coroutines.launch
@@ -112,6 +114,7 @@ private fun IndexedTask.ref() = TaskRef(notePath, raw, line)
 fun DoableApp(openQuickAdd: Boolean = false, onQuickAddConsumed: () -> Unit = {}) {
     val settings = LocalAppSettings.current
     val context = LocalContext.current
+    val resources = LocalResources.current
     val repository = remember { SettingsRepository(context) }
     val state by Vault.state.collectAsStateWithLifecycle()
     val tick = rememberTick()
@@ -143,16 +146,29 @@ fun DoableApp(openQuickAdd: Boolean = false, onQuickAddConsumed: () -> Unit = {}
 
     // Messages from the vault: conflicts, deletions to undo, errors
     val deletedText = stringResource(R.string.task_deleted)
+    val completedText = stringResource(R.string.task_completed)
+    val undoFailedText = stringResource(R.string.undo_failed)
     val undoText = stringResource(R.string.undo)
     val failedText = stringResource(R.string.write_failed)
+    fun offerUndo(message: String, undo: Undo) {
+        // The newest change is the one worth undoing: it replaces the message on screen
+        snackbar.currentSnackbarData?.dismiss()
+        scope.launch {
+            val result = snackbar.showSnackbar(message, undoText, duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) Vault.undo(undo)
+        }
+    }
     LaunchedEffect(Unit) {
         Vault.events.collect { event ->
             when (event) {
                 is VaultEvent.Conflict -> conflict = event
-                is VaultEvent.Deleted -> scope.launch {
-                    val result = snackbar.showSnackbar(deletedText, undoText, duration = SnackbarDuration.Long)
-                    if (result == SnackbarResult.ActionPerformed) Vault.undo(event.undo)
-                }
+                is VaultEvent.Deleted -> offerUndo(deletedText, event.undo)
+                is VaultEvent.Completed -> offerUndo(completedText, event.undo)
+                is VaultEvent.Postponed -> offerUndo(
+                    event.day?.let { resources.getString(R.string.task_postponed, dateLabel(resources, it)) } ?: resources.getString(R.string.task_no_date),
+                    event.undo,
+                )
+                is VaultEvent.UndoFailed -> scope.launch { snackbar.showSnackbar(undoFailedText) }
                 is VaultEvent.Failed -> scope.launch { snackbar.showSnackbar("$failedText ${event.message}") }
             }
         }
@@ -311,7 +327,7 @@ fun DoableApp(openQuickAdd: Boolean = false, onQuickAddConsumed: () -> Unit = {}
         current(focusing)?.let { item ->
             FocusScreen(
                 task = item,
-                onComplete = { focusing = null; scope.launch { Vault.complete(item) } },
+                onComplete = { focusing = null; scope.launch { Vault.complete(item, offerUndo = true) } },
                 onDismiss = { focusing = null },
             )
         }

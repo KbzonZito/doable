@@ -142,6 +142,16 @@
     <string name="task_added">Tarea agregada</string>
     <string name="task_deleted">Tarea eliminada</string>
     <string name="undo">Deshacer</string>
+    <string name="task_completed">Tarea hecha</string>
+    <string name="task_postponed">Pospuesta: %1$s</string>
+    <string name="task_no_date">Quedó sin fecha</string>
+    <string name="undo_failed">No se pudo deshacer: la nota cambió</string>
+    <string name="vault_scan_time">La última lectura tardó %1$.1f s</string>
+    <plurals name="reminder_late">
+        <item quantity="one">El último recordatorio llegó %d minuto tarde. Quita a Doable el límite de batería.</item>
+        <item quantity="many">El último recordatorio llegó %d minutos tarde. Quita a Doable el límite de batería.</item>
+        <item quantity="other">El último recordatorio llegó %d minutos tarde. Quita a Doable el límite de batería.</item>
+    </plurals>
     <string name="write_failed">No se pudo guardar el cambio:</string>
     <string name="conflict_title">La nota cambió</string>
     <string name="conflict_body">“%1$s” se editó en otro lado y la tarea ya no está donde estaba. No se sobrescribió nada. Tu versión:</string>

@@ -122,7 +122,10 @@ fun QuickAddSheet(
         ) {
             OutlinedTextField(
                 value = value,
-                onValueChange = { value = it },
+                onValueChange = { new ->
+                    // Enter on a physical keyboard types a line break: save, like the on-screen one
+                    if (new.text.length == value.text.length + 1 && '\n' in new.text) save() else value = new.copy(text = new.text.replace('\n', ' '))
+                },
                 placeholder = { Text(stringResource(R.string.quick_add_hint)) },
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 visualTransformation = TokenHighlight(result.tokens, highlight, highlightBg),

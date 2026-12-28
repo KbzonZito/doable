@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import dev.martinvergara.tareas.reminders.Notifications
 import dev.martinvergara.tareas.settings.AppSettings
 import dev.martinvergara.tareas.settings.LocalAppSettings
 import dev.martinvergara.tareas.settings.SettingsRepository
@@ -36,6 +37,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val repository = SettingsRepository(applicationContext)
         handle(intent)
+        // Changing the language recreates the activity: the channel names follow it
+        Notifications.createChannels(this)
 
         setContent {
             val loaded: AppSettings? by repository.settings.collectAsStateWithLifecycle(initialValue = null)

@@ -1,34 +1,56 @@
 package dev.martinvergara.tareas.ui
 
+import android.content.res.Resources
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import dev.martinvergara.obsidian.Priority
 import dev.martinvergara.tareas.R
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
+import java.time.temporal.WeekFields
 import java.util.Locale
 
 @Composable
 @ReadOnlyComposable
 fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
 
+/** Height the add button takes at the bottom: lists and fields leave it free. */
+val AddButtonSpace = 120.dp
+
+/**
+ * First day of the week for the app's language. The language alone ("es") has no country, so
+ * the phone's region decides: Monday in Chile or Spain, Sunday in the US or Mexico.
+ */
+fun firstDayOfWeek(locale: Locale, region: String = Resources.getSystem().configuration.locales[0].country): DayOfWeek {
+    val full = if (locale.country.isEmpty() && region.isNotEmpty()) Locale.Builder().setLocale(locale).setRegion(region).build() else locale
+    return WeekFields.of(full).firstDayOfWeek
+}
+
 /** "Today", "Tomorrow", "Fri", "16 Dec", "16 Dec 2027". */
 @Composable
 fun dateLabel(date: LocalDate, today: LocalDate = LocalDate.now()): String {
-    val locale = currentLocale()
+    return dateLabel(LocalResources.current, date, today)
+}
+
+/** The same outside of composition, for messages. */
+fun dateLabel(resources: Resources, date: LocalDate, today: LocalDate = LocalDate.now()): String {
+    val locale = resources.configuration.locales[0]
     val days = ChronoUnit.DAYS.between(today, date)
     return when {
-        days == 0L -> stringResource(R.string.today)
-        days == 1L -> stringResource(R.string.tomorrow)
-        days == -1L -> stringResource(R.string.yesterday)
+        days == 0L -> resources.getString(R.string.today)
+        days == 1L -> resources.getString(R.string.tomorrow)
+        days == -1L -> resources.getString(R.string.yesterday)
         days in 2..6 -> date.dayOfWeek.getDisplayName(TextStyle.FULL, locale).replaceFirstChar { it.titlecase(locale) }
         date.year == today.year -> DateTimeFormatter.ofPattern("d MMM", locale).format(date)
         else -> DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(date)

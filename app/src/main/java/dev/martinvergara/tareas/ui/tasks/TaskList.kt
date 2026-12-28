@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import dev.martinvergara.tareas.core.IndexedTask
 import dev.martinvergara.tareas.settings.Density
 import dev.martinvergara.tareas.settings.LocalAppSettings
+import dev.martinvergara.tareas.ui.AddButtonSpace
 
 /** What any list can do with a task. Provided by DoableApp, which owns the sheets. */
 class TaskHandlers(
@@ -88,7 +89,7 @@ fun TaskLazyColumn(modifier: Modifier = Modifier, content: LazyListScope.() -> U
     val compact = LocalAppSettings.current.density == Density.Compact
     LazyColumn(
         modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 120.dp),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = AddButtonSpace),
         verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
         content = content,
     )

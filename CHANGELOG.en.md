@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Undo also works after completing and postponing. The note goes back to exactly how it was, even if the task repeats and the next one had already been created.
+- Notifications, their buttons and the widget use the language picked in Doable, even if the phone uses another.
+- `@note` now picks the destination note in quick capture, as the help said; before, only `>note` worked.
+- With a physical keyboard, Enter saves the task instead of splitting it into two lines.
+- Rows show how often a task repeats (“Every 3 days”).
+- The calendar starts the week according to your language and region.
+- The + button no longer covers the board, the search field or the Browse menu.
+- Settings shows how long the last vault read took and warns if battery saving delayed a reminder.
+
 ## [1.0.0] - 2026-12-16
 
 - Connect your Obsidian vault: Doable reads every checkbox (except excluded folders) and writes changes back to the same line, in the Tasks plugin format, so your computer sees the same thing.

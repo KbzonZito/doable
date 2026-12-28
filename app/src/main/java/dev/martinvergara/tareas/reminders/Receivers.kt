@@ -9,6 +9,7 @@ import dev.martinvergara.tareas.R
 import dev.martinvergara.tareas.core.IndexedTask
 import dev.martinvergara.tareas.core.TaskViews
 import dev.martinvergara.tareas.settings.SettingsRepository
+import dev.martinvergara.tareas.settings.localized
 import dev.martinvergara.tareas.vault.Vault
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
@@ -55,7 +56,9 @@ class ReminderReceiver : BroadcastReceiver() {
         val task = intent.task() ?: return@work
         if (!task.task.isOpen) return@work
         val code = intent.getIntExtra(EXTRA_CODE, 0)
+        ReminderDelay.record(context, task.task.reminder)
         val snooze = SettingsRepository(context).current().snoozeMinutes
+        val texts = context.localized()
         val builder = NotificationCompat.Builder(context, Notifications.REMINDERS)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(task.task.title)
@@ -64,9 +67,9 @@ class ReminderReceiver : BroadcastReceiver() {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(Notifications.openApp(context, code))
-            .addAction(0, context.getString(R.string.action_done), ActionReceiver.intent(context, ActionReceiver.DONE, task, code))
-            .addAction(0, context.getString(R.string.action_snooze, snoozeLabel(context, snooze)), ActionReceiver.intent(context, ActionReceiver.SNOOZE, task, code))
-            .addAction(0, context.getString(R.string.action_tomorrow), ActionReceiver.intent(context, ActionReceiver.TOMORROW, task, code))
+            .addAction(0, texts.getString(R.string.action_done), ActionReceiver.intent(context, ActionReceiver.DONE, task, code))
+            .addAction(0, texts.getString(R.string.action_snooze, snoozeLabel(texts, snooze)), ActionReceiver.intent(context, ActionReceiver.SNOOZE, task, code))
+            .addAction(0, texts.getString(R.string.action_tomorrow), ActionReceiver.intent(context, ActionReceiver.TOMORROW, task, code))
         Notifications.post(context, code, builder)
     }
 
@@ -126,10 +129,11 @@ class SummaryReceiver : BroadcastReceiver() {
         val today = TaskViews.today(Vault.state.value.tasks, LocalDate.now())
         val count = today.today.size + today.overdue.size
         if (count > 0) {
+            val texts = context.localized()
             val text = buildString {
-                append(context.resources.getQuantityString(R.plurals.summary_tasks, count, count))
+                append(texts.resources.getQuantityString(R.plurals.summary_tasks, count, count))
                 if (today.overdue.isNotEmpty()) {
-                    append(" · ").append(context.resources.getQuantityString(R.plurals.summary_overdue, today.overdue.size, today.overdue.size))
+                    append(" · ").append(texts.resources.getQuantityString(R.plurals.summary_overdue, today.overdue.size, today.overdue.size))
                 }
             }
             val lines = (today.overdue + today.today).take(6).joinToString("\n") { "• " + it.task.title }
@@ -137,7 +141,7 @@ class SummaryReceiver : BroadcastReceiver() {
                 context, SUMMARY_ID,
                 NotificationCompat.Builder(context, Notifications.SUMMARY)
                     .setSmallIcon(R.drawable.ic_notification)
-                    .setContentTitle(context.getString(R.string.summary_title))
+                    .setContentTitle(texts.getString(R.string.summary_title))
                     .setContentText(text)
                     .setStyle(NotificationCompat.BigTextStyle().bigText("$text\n$lines"))
                     .setContentIntent(Notifications.openApp(context, SUMMARY_ID))

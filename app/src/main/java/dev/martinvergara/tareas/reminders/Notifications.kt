@@ -11,13 +11,16 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import dev.martinvergara.tareas.MainActivity
 import dev.martinvergara.tareas.R
+import dev.martinvergara.tareas.settings.localized
 
 object Notifications {
     const val REMINDERS = "reminders"
     const val SUMMARY = "summary"
     const val FOCUS = "focus"
 
-    fun createChannels(context: Context) {
+    /** Creating a channel again only updates its name: call it when the language changes. */
+    fun createChannels(base: Context) {
+        val context = base.localized()
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannels(
             listOf(

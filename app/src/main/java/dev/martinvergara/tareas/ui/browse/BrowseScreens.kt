@@ -81,7 +81,9 @@ import dev.martinvergara.tareas.core.TaskViews
 import dev.martinvergara.tareas.settings.Density
 import dev.martinvergara.tareas.settings.LocalAppSettings
 import dev.martinvergara.tareas.ui.components.rememberTick
+import dev.martinvergara.tareas.ui.AddButtonSpace
 import dev.martinvergara.tareas.ui.currentLocale
+import dev.martinvergara.tareas.ui.firstDayOfWeek
 import dev.martinvergara.tareas.ui.home.ConnectVault
 import dev.martinvergara.tareas.ui.home.EmptyState
 import dev.martinvergara.tareas.ui.home.Refreshable
@@ -95,7 +97,6 @@ import dev.martinvergara.tareas.ui.tasks.TaskRow
 import dev.martinvergara.tareas.ui.tasks.rememberTaskIndex
 import dev.martinvergara.tareas.ui.tasks.section
 import dev.martinvergara.tareas.vault.Vault
-import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -192,7 +193,7 @@ private fun Menu(onNavigate: (String) -> Unit) {
                 .fillMaxHeight()
                 // Anchored to the bottom so the entries stay near the thumb
                 .verticalScroll(rememberScrollState(), reverseScrolling = true)
-                .padding(start = 12.dp, end = 12.dp, bottom = 112.dp),
+                .padding(start = 12.dp, end = 12.dp, bottom = AddButtonSpace),
             verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp, Alignment.Bottom),
         ) {
             entries.forEach { entry ->
@@ -269,7 +270,7 @@ private fun SearchScreen(onBack: () -> Unit) {
             leadingIcon = { Icon(Icons.Outlined.Search, null) },
             singleLine = true,
             shape = RoundedCornerShape(28.dp),
-            modifier = Modifier.fillMaxWidth().imePadding().padding(start = 16.dp, end = 16.dp, bottom = 96.dp).focusRequester(focus),
+            modifier = Modifier.fillMaxWidth().imePadding().padding(start = 16.dp, end = 16.dp, bottom = AddButtonSpace).focusRequester(focus),
         )
     }
 }
@@ -287,6 +288,7 @@ private fun CalendarScreen(onBack: () -> Unit) {
     val index = rememberTaskIndex(state.tasks)
     val tasks = remember(state.tasks, selected) { TaskViews.onDay(state.tasks, day) }
     val locale = currentLocale()
+    val firstDay = remember(locale) { firstDayOfWeek(locale) }
     val dayTitle = longDateLabel(day)
     val emptyText = stringResource(R.string.no_tasks_on, dayTitle)
     TabScreen(stringResource(R.string.browse_calendar), onBack) {
@@ -308,7 +310,7 @@ private fun CalendarScreen(onBack: () -> Unit) {
                         }
                     }
                     Row {
-                        DayOfWeek.entries.forEach { d ->
+                        (0L until 7L).map { firstDay.plus(it) }.forEach { d ->
                             Text(
                                 d.getDisplayName(TextStyle.NARROW, locale),
                                 Modifier.weight(1f),
@@ -319,7 +321,7 @@ private fun CalendarScreen(onBack: () -> Unit) {
                         }
                     }
                     val first = ym.atDay(1)
-                    val offset = first.dayOfWeek.value - 1
+                    val offset = (first.dayOfWeek.value - firstDay.value + 7) % 7
                     val cells = offset + ym.lengthOfMonth()
                     val today = LocalDate.now()
                     for (week in 0 until (cells + 6) / 7) {
@@ -416,7 +418,7 @@ private fun BoardScreen(onBack: () -> Unit) {
         LazyRow(
             contentPadding = PaddingValues(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize().padding(bottom = 96.dp),
+            modifier = Modifier.fillMaxSize().padding(bottom = AddButtonSpace),
         ) {
             items(columns, key = { it.first }) { (name, tasks) ->
                 Surface(
@@ -539,7 +541,7 @@ private fun TagsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
 
 @Composable
 private fun CountList(rows: List<Pair<Triple<String, String, String>, Int>>, onOpen: (String) -> Unit) {
-    LazyColumn(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    LazyColumn(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = AddButtonSpace), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         items(rows, key = { it.first.first }) { (info, count) ->
             Surface(onClick = { onOpen(info.first) }, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 ListItem(
@@ -565,7 +567,7 @@ private fun HabitsScreen(onBack: () -> Unit) {
             EmptyState(Icons.Outlined.LocalFireDepartment, stringResource(R.string.no_habits), stringResource(R.string.no_habits_body))
             return@TabScreen
         }
-        LazyColumn(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = AddButtonSpace), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(habits, key = { it.current.key }) { habit ->
                 Surface(
                     onClick = { handlers.open(habit.current) },

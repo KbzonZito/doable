@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Deshacer también al completar y al posponer. La nota vuelve a quedar exactamente como estaba, incluso si la tarea se repite y ya se había creado la siguiente.
+- Las notificaciones, sus botones y el widget usan el idioma elegido en Doable, aunque el teléfono esté en otro.
+- `@nota` ya elige la nota de destino en la captura rápida, como decía la ayuda; antes solo funcionaba `>nota`.
+- Con un teclado físico, Enter guarda la tarea en vez de partirla en dos líneas.
+- Las filas muestran cada cuánto se repite la tarea (“Cada 3 días”).
+- El calendario empieza la semana según tu idioma y región.
+- El botón + ya no tapa el tablero, la búsqueda ni el menú de Explorar.
+- Ajustes muestra cuánto tardó la última lectura de la bóveda y avisa si el ahorro de batería retrasó un recordatorio.
+
 ## [1.0.0] - 2026-12-16
 
 - Conecta tu bóveda de Obsidian: Doable lee cada casilla (menos las carpetas excluidas) y escribe los cambios en la misma línea, en el formato del plugin Tasks, para que el PC vea lo mismo.
