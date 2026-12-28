@@ -229,7 +229,7 @@ La base (leer, capturar, completar, recordatorios, Hoy/Próximos) queda siempre 
 
 ## Rediseño: Talonario (Fases 24–30)
 
-Planeado el 2026-12-28. Bookloft es una biblioteca con su cinta de marcapáginas; Inkvault es papel y tinta. Doable todavía no es nada en particular: usa el tema de fábrica de Material. Dirección propuesta, **por confirmar con las maquetas de la Fase 24**: **Talonario**.
+Planeado el 2026-12-28. Bookloft es una biblioteca con su cinta de marcapáginas; Inkvault es papel y tinta. Doable todavía no es nada en particular: usa el tema de fábrica de Material. Dirección **elegida con las maquetas de la Fase 24** (2026-12-28): **Talonario**, con el talón a la izquierda.
 
 **La idea**: cada tarea es un ticket con su talón, como las comandas de una cocina o los números de una fila. El talón es de color y lleva la casilla; una línea perforada lo separa del resto. **Completar es cortar el ticket.** Los tickets de un mismo proyecto vienen pegados en una tira, y cada proyecto es un talonario de otro color.
 
@@ -336,9 +336,9 @@ Frases cortas, de alguien que trabaja al lado tuyo. Sin signos de exclamación n
 | 30 | **Fuera de la app y cierre**: ícono, arranque, widget, Pomodoro, cierre del día, accesibilidad, fluidez y documentación | 🟠 | |
 
 **Fase 24 — Maquetas (🟠)**
-- Se comparan con la app de hoy lado a lado, y con una alternativa por si Talonario no convence (ver "Pendiente de decidir").
-- Hay que resolver ahí: si el talón va a la izquierda, donde se espera una casilla, o del lado de tu pulgar; y si una lista de 50 tareas se ve ordenada o recargada.
-- **Hechas el 2026-12-28**, en el lienzo privado "Doable: maquetas de Talonario" (claude.ai): Hoy, Hoy sin fechas, Proyectos, captura y detalle, con el corte funcionando; noche; talón a la derecha; 50 tareas en compacta; la 1.0 y las dos alternativas. Falta elegir.
+- Se comparan con la app de hoy lado a lado, y con dos alternativas que se descartaron: **Tablero de salidas** (depende de que las tareas tengan fecha) y **Resaltador** (queda cerca de Inkvault).
+- Había que resolver ahí: si el talón va a la izquierda, donde se espera una casilla, o del lado de tu pulgar; y si una lista de 50 tareas se ve ordenada o recargada.
+- **Hechas el 2026-12-28**, en el lienzo privado "Doable: maquetas de Talonario" (claude.ai): Hoy, Hoy sin fechas, Proyectos, captura y detalle, con el corte funcionando; noche; talón a la derecha; 50 tareas en compacta; la 1.0 y las dos alternativas. **Elegido: Talonario, talón a la izquierda.**
 - Lo que mostraron:
   - Con el talón a la derecha el corte sale hacia la izquierda, que hoy es el gesto de posponer: habría que invertir los dos gestos. Con el talón a la izquierda quedan como están.
   - En compacta el talón necesita 56 dp; con 48 las marcas de prioridad pisan la casilla.
@@ -411,8 +411,4 @@ El trabajo va en la rama `talonario`. "Doable Dev" se instala junto a la 1.0, co
 - **Qué es Pro** (Fase 10): ver candidatas en "Después de la 1.0".
 - **Visor para los wikilinks** (Fase 13): abrir en Obsidian, en Markdown Visor, o dejarlo elegible en Ajustes.
 - **Planificar hoy** (Fase 15): ¿usa ⏳ programada (se ve en el PC) o una marca solo de la app? Recomendado ⏳, para que el PC muestre lo mismo.
-- **Dirección del rediseño** (Fase 24). Recomendado: Talonario. Alternativas:
-  - **Tablero de salidas**: Próximos como los paneles de un aeropuerto, con fechas que giran. Muy llamativo, pero depende de que las tareas tengan fecha, y las tuyas no tienen.
-  - **Resaltador**: solo texto grande, y completar pasa un marcador encima. Es la más limpia, pero queda cerca de Inkvault.
-- **Lado del talón** (Fase 24): a la izquierda o del lado de tu mano dominante. Recomendado: izquierda, porque conserva los gestos de la 1.0.
 - **Nombre del conjunto de fábrica y de los demás** (Fase 29).
