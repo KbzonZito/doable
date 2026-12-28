@@ -338,6 +338,12 @@ Frases cortas, de alguien que trabaja al lado tuyo. Sin signos de exclamación n
 **Fase 24 — Maquetas (🟠)**
 - Se comparan con la app de hoy lado a lado, y con una alternativa por si Talonario no convence (ver "Pendiente de decidir").
 - Hay que resolver ahí: si el talón va a la izquierda, donde se espera una casilla, o del lado de tu pulgar; y si una lista de 50 tareas se ve ordenada o recargada.
+- **Hechas el 2026-12-28**, en el lienzo privado "Doable: maquetas de Talonario" (claude.ai): Hoy, Hoy sin fechas, Proyectos, captura y detalle, con el corte funcionando; noche; talón a la derecha; 50 tareas en compacta; la 1.0 y las dos alternativas. Falta elegir.
+- Lo que mostraron:
+  - Con el talón a la derecha el corte sale hacia la izquierda, que hoy es el gesto de posponer: habría que invertir los dos gestos. Con el talón a la izquierda quedan como están.
+  - En compacta el talón necesita 56 dp; con 48 las marcas de prioridad pisan la casilla.
+  - En Proyectos, el grosor del talonario indica cuántas tareas quedan: una hoja por cada tres, hasta cuatro.
+  - El detalle se ajusta a su contenido y se apoya abajo, para que los pasos queden cerca del pulgar.
 - **Listo cuando**: elegiste dirección y las maquetas quedan como referencia.
 
 **Fase 25 — Base (🟠)**
@@ -408,5 +414,5 @@ El trabajo va en la rama `talonario`. "Doable Dev" se instala junto a la 1.0, co
 - **Dirección del rediseño** (Fase 24). Recomendado: Talonario. Alternativas:
   - **Tablero de salidas**: Próximos como los paneles de un aeropuerto, con fechas que giran. Muy llamativo, pero depende de que las tareas tengan fecha, y las tuyas no tienen.
   - **Resaltador**: solo texto grande, y completar pasa un marcador encima. Es la más limpia, pero queda cerca de Inkvault.
-- **Lado del talón** (Fase 24): a la izquierda o del lado de tu mano dominante.
+- **Lado del talón** (Fase 24): a la izquierda o del lado de tu mano dominante. Recomendado: izquierda, porque conserva los gestos de la 1.0.
 - **Nombre del conjunto de fábrica y de los demás** (Fase 29).
